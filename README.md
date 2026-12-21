@@ -14,6 +14,9 @@ Version affichée par le routeur : **V1.00-beta.29/59jag** (fixée dans `src/mai
   - la disposition est enregistrée dans le navigateur (localStorage)
 - **Page Actions** : fils déplaçables (poignées sur les segments, aimant pour revenir en place), coins arrondis,
   ponts aux croisements ; le tracé est enregistré avec le fil (champ `pts`) ; capteurs Lever / Coucher du soleil
+- **IPv6** : activé en WiFi et en Ethernet ; adresses IPv6 du routeur (lien local `fe80::…` et globale)
+  affichées dans la page Données brutes et dans le dashboard ; le dashboard accepte une adresse
+  de routeur IPv6 entre crochets (`http://[2001:db8::1]`)
 - **Sources et liaisons** : source Tapo, relais IP, données Esp / Soleil vers le dashboard
 - **Écran** : transitions rapides, avec les fonctions d'André (pageDefaut / DrawPage / rétro-éclairage par SSR)
 
