@@ -35,8 +35,9 @@ pas besoin d'ESP32, il suffit d'ouvrir la page dans un navigateur (PC, tablette 
 - Les historiques (10 min, 48 h, énergie sur 1 an) sont générés aussi : courbes et tutoriels
   fonctionnent comme sur un vrai routeur.
 - Tout est modifiable : mode édition, ajout de widgets, éditeur de schéma flux, tutoriels pas à pas,
-  import / export de configuration. Les modifications restent dans votre navigateur.
-- Le bouton **↺ réinitialiser** (en bas à droite) remet la démo d'origine.
+  import / export de configuration.
+- **Rien n'est enregistré dans le navigateur** : chaque ouverture repart comme un tout premier
+  lancement. Pour garder une configuration, utilisez **💾 Exporter config** avant de fermer.
 - Les sources d'API externes fonctionnent pour de vrai (ici la météo open-meteo).
 - Les pages propres au routeur (accueil, paramètres, actions) n'existent pas dans la démo.
 
