@@ -8,6 +8,7 @@ Version affichée par le routeur : **V1.00-beta.29/59jag** (fixée dans `src/mai
 ## Ce que cette version ajoute à la beta.29 d'André
 
 - **Dashboard** sur `/` (`web/dashboard.html`), l'accueil d'origine reste sur `/accueil`
+  - **démo en ligne sans routeur** (valeurs simulées) : voir « Essayer le dashboard sans routeur »
   - à la première ouverture dans un navigateur : groupe « Info » (puissances en direct, WiFi, ESP32, autres infos)
   - éditeur de widgets (jauges, courbes, texte riche avec attributs `#`, schéma de flux d'énergie, météo, Tempo…)
   - tutoriels pas à pas intégrés (Info, Météo, Courbes puissance, Schéma flux, Tempo, Style…)
@@ -20,6 +21,29 @@ Version affichée par le routeur : **V1.00-beta.29/59jag** (fixée dans `src/mai
 - **Sources et liaisons** : source Tapo, relais IP, données Esp / Soleil vers le dashboard
 - **Pages web compressées en gzip** : 73 % de données en moins à transférer, voir plus bas
 - **Écran** : transitions rapides, avec les fonctions d'André (pageDefaut / DrawPage / rétro-éclairage par SSR)
+
+## Essayer le dashboard sans routeur
+
+**Démo en ligne : https://59jag59.github.io/routeur_test/demo/dashboardtest.html**
+
+`demo/dashboardtest.html` est le dashboard complet avec un **routeur RMS S3 simulé** à l'intérieur :
+pas besoin d'ESP32, il suffit d'ouvrir la page dans un navigateur (PC, tablette ou smartphone).
+
+- Les valeurs sont simulées et bougent en direct : midi ensoleillé avec passages nuageux, appareils
+  qui s'allument, routage du chauffe-eau, injection et soutirage, ballon, Tempo, WiFi, ESP32… ainsi
+  qu'un second routeur (« Garage ») qui pilote une batterie.
+- Les historiques (10 min, 48 h, énergie sur 1 an) sont générés aussi : courbes et tutoriels
+  fonctionnent comme sur un vrai routeur.
+- Tout est modifiable : mode édition, ajout de widgets, éditeur de schéma flux, tutoriels pas à pas,
+  import / export de configuration. Les modifications restent dans votre navigateur.
+- Le bouton **↺ réinitialiser** (en bas à droite) remet la démo d'origine.
+- Les sources d'API externes fonctionnent pour de vrai (ici la météo open-meteo).
+- Les pages propres au routeur (accueil, paramètres, actions) n'existent pas dans la démo.
+
+Pour l'héberger ailleurs, par exemple sur **Netlify** : le fichier `netlify.toml` est prêt
+(dossier publié : `demo`, la racine du site ouvre directement la démo). Sur app.netlify.com :
+*Add new site → Import an existing project → GitHub → routeur_test → Deploy*. On peut aussi
+glisser-déposer le dossier `demo` sur https://app.netlify.com/drop.
 
 ## Pages compressées : transfert plus rapide, mémoire économisée
 
@@ -132,7 +156,8 @@ données du routeur en direct,<br>météo, Tempo, sources HTTP
 <img src="docs/images/exemple_solaire.png" width="760">
 
 Ce tableau de bord est **un exemple, pas un modèle imposé** : tout se règle dans le dashboard,
-sans recompiler. Pour l'essayer : menu ☰ → **📂 Importer config** → `docs/exemples/solaire.json`
+sans recompiler. C'est aussi lui qu'affiche la démo en ligne, avec une disposition pour smartphone,
+tablette et PC. Pour l'essayer : menu ☰ → **📂 Importer config** → `docs/exemples/solaire.json`
 (l'import remplace la configuration affichée : exportez d'abord la vôtre avec **💾 Exporter config**).
 
 - **Votre propre image** : dans l'éditeur de schéma flux, importez une photo ou un dessin de votre
@@ -169,7 +194,8 @@ compilé depuis ces sources. Il sert à **mettre à jour un routeur RMS S3 déj�
 de mise à jour OTA. Il ne contient ni bootloader ni table de partitions : pour un ESP32-S3 neuf,
 installer d'abord le routeur selon la méthode d'André (https://f1atb.fr), ou compiler et téléverser
 ce projet avec PlatformIO. Ce binaire contient le dashboard série 400 ; l'anneau multi-valeurs de
-l'exemple solaire demande la série 401 (`web/dashboard.html`), il faut donc recompiler pour l'avoir.
+l'exemple solaire demande la série 401 ou plus (`web/dashboard.html`, actuellement série 402),
+il faut donc recompiler pour l'avoir.
 
 ## Compiler
 

@@ -1,0 +1,8 @@
+# Démo du dashboard (valeurs simulées, aucun routeur nécessaire)
+[build]
+  publish = "demo"
+
+[[redirects]]
+  from = "/"
+  to = "/dashboardtest.html"
+  status = 200
