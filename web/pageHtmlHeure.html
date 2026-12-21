@@ -1,0 +1,229 @@
+<!--  
+//********************************************************
+// Page HTML et Javascript Mise à l'heure horloge interne *
+//********************************************************
+-->
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <script src="/JS_Commun.js"></script>
+  <link rel="stylesheet" href="/CommunCSS.css">
+  <style>
+    .Zone {
+      width: 100%;
+      border: 1px solid grey;
+      border-radius: 10px;
+      margin-top: 10px;
+      background-color: rgba(30, 30, 30, 0.8);
+    }
+
+    .form {
+      margin: auto;
+      padding: 10px;
+      display: table;
+      text-align: left;
+      width: 100%;
+    }
+
+    .ligne {
+      display: table-row;
+      padding: 10px;
+    }
+
+    label,
+    input {
+      display: inline-block;
+      margin: 5px;
+      text-align: right;
+      font-size: 20px;
+      height: 25px;
+    }
+
+    #onglets2 {
+      display: block;
+    }
+
+    .Bparametres {
+      border: inset 10px azure;
+    }
+
+    .Bheure {
+      border: inset 4px azure;
+    }
+
+    .bouton {
+      width: auto;
+    }
+
+    .boldT {
+      text-align: left;
+      font-weight: bold;
+      padding: 10px;
+    }
+
+    .space {
+      display: flex;
+      justify-content: center;
+    }
+
+    select {
+      margin: 5px;
+      text-align: right;
+      font-size: 20px;
+      height: 25px;
+    }
+
+    .Freset {
+      margin: 5px;
+      text-align: left;
+      font-size: 10px;
+      height: 25px;
+      padding-top: 15px;
+    }
+
+    .spaceAR {
+      display: flex;
+      justify-content: space-around;
+    }
+  </style>
+  <title>Mise à l'heure F1ATB</title>
+  <link rel="stylesheet" href="/ThemeCSS.css">
+</head>
+
+<body onload="Init();">
+  <div id='lesOnglets'></div>
+  <h3>Mise à l'heure horloge interne</h3>
+  <br>
+  <h4>Heure actuelle : <span id="date">--------</span></h4>
+  <h4>Nous sommes un : <span id="Jour">--------</span></h4>
+
+  <div class="Zone">
+    <div class="boldT">Horloge du Routeur</div>
+    <div class="spaceAR">
+      <div><label for='Hor0' id='Hor0L'>Internet</label><input type='radio' name='Horlo' id='Hor0' value="0" checked
+          onclick="checkDisabled();"></div>
+      <div><label for='Hor1'>Linky</label><input type='radio' name='Horlo' id='Hor1' value="1"
+          onclick="checkDisabled();"></div>
+
+
+    </div>
+  </div>
+  <br>
+  <div class="Zone" id="ZoneNew_H">
+    <div class="form">
+      <div class='ligne'>
+        <label for='New_J'>Année/Mois/Jour <small>AAAA-MM-JJ</small></label><input type='text' id='New_J' value="">
+        <label for='New_H'>Heure hh:mn</label><input type='text' id='New_H' value="">
+      </div>
+    </div>
+  </div>
+  <br>
+  <div class="Zone" id="ZoneFuseau">
+    <div class='spaceAR'>
+      <div>
+        <label for='Fuseau'>Fuseau horaire : </label>
+        <select id='Fuseau'>
+          <option value='0' selected>Europe centrale</option>
+          <option value='1'>Guadeloupe / Martinique</option>
+          <option value='2'>Guyane</option>
+          <option value='3'>Réunion</option>
+          <option value='4'>Mayotte</option>
+          <option value='5'>Nouvelle Calédonie</option>
+          <option value='6'>Wallis et Futuna</option>
+        </select>
+
+      </div>
+      <div>
+        <label for='ntpServer'>Serveur NTP (Option)<br><small>ex: mafreebox.free.fr </small></label><input type='text'
+          id='ntpServer' value="" title='Laissez vide par defaut'>
+      </div>
+    </div>
+    <div class='Freset'>* Nécessite une sauvegarde puis un Reset pour prise en compte</div>
+  </div>
+
+  <div id="BoutonsBas">
+    <input class='bouton' type='button' onclick="SendHour();" value='Envoyer'>
+    <div class="lds-dual-ring" id="attente"></div>
+    <input class='bouton' type='button' onclick='Reset();' value='ESP32 Reset'>
+  </div>
+
+  <script>
+
+    // A FAIRE Horloge = 2,3,4 ou 5 ?????????????????
+    function Init() {
+      LoadConfig();
+
+    }
+    function ImplantationConfig() {
+      SetHautBas();
+
+
+      GID("Hor" + C.Horloge).checked = true;
+      GID("Fuseau").value = C.idxFuseau;
+      GID("ntpServer").value = C.ntpServer;
+
+      checkDisabled();
+    }
+
+    function SendHour() {
+
+      GID("attente").style = "visibility: visible;";
+      let xhttp = new XMLHttpRequest();
+      xhttp.onreadystatechange = function () {
+        if (this.readyState == 4 && this.status == 200) {
+          let retour = this.responseText;
+          GID("attente").style = "visibility: hidden;";
+          location.reload();
+        }
+      };
+      let New_H = GID("New_H").value.trim();
+      let New_J = GID("New_J").value.trim();
+      C.idxFuseau = GID("Fuseau").value;
+      C.Horloge = document.querySelector('input[name="Horlo"]:checked').value;
+      C.ntpServer = GID("ntpServer").value.trim();
+      if (C.Horloge < 2 || (New_H.indexOf(":") > 0 && New_J.length == 10 && New_J.indexOf("-") > 0)) {
+        let adr = adrHttpRemote;
+        adr += '/HourUpdate?New_H=' + encodeURIComponent(New_H) + '&New_J=' + New_J + '&idxFuseau=' + C.idxFuseau + '&ntpServer=' + encodeURIComponent(C.ntpServer) + '&Horloge=' + C.Horloge
+        xhttp.open('GET', adr, true);
+        xhttp.send();
+      }
+    }
+
+    function checkDisabled() {
+      if (C.ModeReseau > 0 && C.Horloge == 0) { GID("Hor2").checked = true; C.Horloge = 2; }
+      let Horloge = document.querySelector('input[name="Horlo"]:checked').value;
+      GID("ZoneNew_H").style.display = (Horloge < 2) ? "none" : "block";
+      GID("ZoneFuseau").style.display = (Horloge == 0) ? "block" : "none";
+    }
+
+    //=============== Websocket =======================
+    let LastTemperatures = [-1270, -1270, -1270, -1270];
+    let LePort = window.location.port;
+    if (LePort == "") LePort = "80";
+
+    let ws;
+    if (location.hostname == "localhost") {
+      ws = new WebSocket("ws://" + RemoteIP + "/ws");
+    } else {
+      ws = new WebSocket("ws://" + window.location.hostname + ":" + LePort + "/ws");
+    }
+    ws.onmessage = (event) => {
+
+      let msg = JSON.parse(event.data);
+      GH("date", msg.HeureCourante);
+      const dateSpecifique = new Date(msg.HeureCourante);
+      const NomJ = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+      GID('Jour').innerHTML = NomJ[dateSpecifique.getDay()];
+
+    };
+  </script>
+  <br>
+  <div id='pied'></div>
+  <br>
+
+
+</body>
+
+</html>

@@ -1,0 +1,286 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <script src="/JS_Commun.js"></script>
+    <link rel="stylesheet" href="/CommunCSS.css">
+    <style>
+        .Zone {
+            width: 100%;
+            border: 4px inset grey;
+            border-radius: 10px;
+            margin-top: 10px;
+            background-color: rgba(30, 30, 30, 0.8);
+        }
+
+        .form {
+            margin: auto;
+            padding: 5px;
+            display: table;
+            text-align: left;
+            width: 100%;
+        }
+
+        .ligne {
+            display: table-row;
+            padding: 10px;
+        }
+
+        label {
+            display: table-cell;
+            margin: 5px;
+            text-align: left;
+            font-size: 20px;
+            height: 25px;
+            width: 60%;
+        }
+
+        .Ldiv {
+            margin: 5px;
+            text-align: left;
+            font-size: 12px;
+            width: 99%;
+        }
+
+        input {
+            display: table-cell;
+            margin: 5px;
+            text-align: left;
+            font-size: 20px;
+            height: 25px;
+        }
+
+
+
+        .codeGS {
+            background-color: black;
+            color: #00ff80;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            text-align: left;
+            margin: 10px;
+            text-wrap: wrap;
+        }
+        #G_SheetRepete{
+            width: 60px;
+            text-align: right;
+        }
+    </style>
+    <link rel="stylesheet" href="/ThemeCSS.css">
+    <title>Google Sheet</title>
+</head>
+
+<body onload="Init();">
+
+    <h2>Export des données vers un tableur Google Sheet</h2>
+    <h4> Voir documentation sur le site F1ATB.fr</h4>
+    <div class="Zone">
+        <div class="form">
+
+            <div class="ligne">
+                <label for="G_SheetRepete">Période (mn) répétition envoi des données<br>(0= pas
+                    d'envoi) : </label>
+                <input type="number" name="G_SheetRepete" id="G_SheetRepete">
+            </div>
+            <div class="ligne">
+                <label for="G_SheetPuissance">Puissances : </label>
+                <input type="checkbox" name="G_SheetPuissance" id="G_SheetPuissance" style="width:25px;"
+                    onclick="updateCodeGS();">
+            </div>
+            <div class="ligne">
+                <label for="G_SheetEnergie">Energies : </label>
+                <input type="checkbox" name="G_SheetEnergie" id="G_SheetEnergie" style="width:25px;"
+                    onclick="updateCodeGS();">
+            </div>
+            <div class="ligne">
+                <label for="G_SheetOuverture">Ouvertures Actionneurs: </label>
+                <input type="checkbox" name="G_SheetOuverture" id="G_SheetOuverture" style="width:25px;"
+                    onclick="updateCodeGS();">
+            </div>
+            <div class="ligne" id="LigneTemp">
+                <label for="G_SheetTemperature">Températures : </label>
+                <input type="checkbox" name="G_SheetTemperature" id="G_SheetTemperature" style="width:25px;"
+                    onclick="updateCodeGS();">
+            </div>
+        </div>
+        <div> Code à copier et implementer dans Google Sheet - Apps Script</div>
+
+        <pre class="codeGS">
+            <code id="codeGS">
+                
+            </code>
+        </pre>
+        <div class="Ldiv">Réaliser un nouveau deploiement pour obtenir l'adresse du serveur Google Sheet :<br>
+            <small>Ex: https://script.google.com/macros........../exec</small>
+        </div>
+        <div class="Ldiv">
+            <input class="Ldiv" type="text" name="G_SheetServer" id="G_SheetServer">
+        </div>
+
+
+    </div>
+
+    <div id="BoutonsBas">
+        <br><input class="bouton" type="button" onclick="sendConfigG_Sheet();" value="Sauvegarder">
+        <input class="bouton" type="button" onclick="window.close();;" value="Annuler">
+    </div>
+    <script>
+        let G_S; //Objet Configuration Google Sheet
+        const DebutCode = `
+        /** @OnlyCurrentDoc */
+function doPost(e) {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
+    var maxRows = 1000; // Nombre maximum de lignes de données conservées
+`;
+
+        var SuiteCode = `
+        sheet.appendRow([new Date(), data.temp, data.puis]);
+`;
+        const FinCode = `
+  
+    var lastRow = sheet.getLastRow();
+    var headerRows = 1; 
+    var dataRowCount = lastRow - headerRows;
+
+    if (dataRowCount > maxRows) {
+        var rowsToDelete = dataRowCount - maxRows;
+        sheet.deleteRows(headerRows + 1, rowsToDelete);
+    }
+
+    return ContentService.createTextOutput("OK");
+}
+`;
+
+        let CodeAuChargement = "";
+        let ServerAuChargement = "";
+        function Init() {
+            LoadConfig();
+        }
+        function ImplantationConfig() {
+            LoadConfigGS();
+        }
+        function ImplantationConfigGS() {
+            GID("G_SheetRepete").value = G_S.G_SheetRepete;
+            GID("G_SheetPuissance").checked = G_S.G_SheetPuissance ? true : false;
+            GID("G_SheetEnergie").checked = G_S.G_SheetEnergie ? true : false;
+            GID("G_SheetOuverture").checked = G_S.G_SheetOuverture ? true : false;
+            GID("G_SheetTemperature").checked = G_S.G_SheetTemperature ? true : false;
+            GID("G_SheetServer").value = G_S.G_SheetServer;
+            updateCodeGS();
+            CodeAuChargement = GID("codeGS").innerText;
+            ServerAuChargement = GID("G_SheetServer").value;
+        }
+        function updateCodeGS() {
+            let chaine = "    sheet.appendRow([new Date()";
+            for (let i = 0; i < 4; i++) {
+                if (C.LaSource[i].Type != "") {
+                    for (let j = 0; j < C.LaSource[i].CanalVoie.length; j++) {
+                        if (C.LaSource[i].CanalVoie[j] >= 0) {
+                            let ij = i.toString() + j.toString();
+                            if (GID("G_SheetPuissance").checked) {
+                                chaine += `,data.Pw${ij} `; //Puissance W
+                            }
+                            if (GID("G_SheetEnergie").checked) {
+                                if (C.LaSource[i].NomSoutir[j] != "") chaine += `,data.EwhS${ij} `; //Energie quotidienne Soutirée Wh
+                                if (C.LaSource[i].NomInject[j] != "") chaine += `,data.EwhI${ij} `; //Energie quotidienne Injectée Wh
+                            }
+                        }
+
+                    }
+                }
+
+            }
+            //Actionneurs
+            let nbAction = 0;
+            for (let i = 0; i < C.LesActions.blocs.length; i++) {
+                if (C.LesActions.blocs[i].type == "action") {
+                    if (GID("G_SheetOuverture").checked) {
+                        chaine += `,data.Ouvre${nbAction} `; //Ouverture actionneur
+                        nbAction++;
+                    }
+                }
+            }
+            //Temperatures
+            let Il_y_a_des_temperatures = false;
+            for (let i = 0; i < C.LesTemperatures.length; i++) {
+                if (C.LesTemperatures[i].Source_Temp != "tempNo") {
+                    Il_y_a_des_temperatures = true;
+                }
+            }
+            if (Il_y_a_des_temperatures) {
+                for (let i = 0; i < C.LesTemperatures.length; i++) {
+                    if (C.LesTemperatures[i].Source_Temp != "tempNo") {
+                        if (GID("G_SheetTemperature").checked) {
+                            chaine += `,data.Temp${i} `; //Temperature
+                        }
+                    }
+                }
+            } else {
+                GID("G_SheetTemperature").checked = false;
+                GID("LigneTemp").style.display = "none";
+            }
+            chaine += "]);";
+            GID("codeGS").innerText = DebutCode + chaine + FinCode;
+
+        }
+        function sendConfigG_Sheet() {
+            G_S.G_SheetRepete = GID("G_SheetRepete").value;
+            G_S.G_SheetPuissance = GID("G_SheetPuissance").checked ? 1 : 0;
+            G_S.G_SheetEnergie = GID("G_SheetEnergie").checked ? 1 : 0;
+            G_S.G_SheetOuverture = GID("G_SheetOuverture").checked ? 1 : 0;
+            G_S.G_SheetTemperature = GID("G_SheetTemperature").checked ? 1 : 0;
+            G_S.G_SheetServer = GID("G_SheetServer").value;
+            G_S.HeaderChange = false;
+            if (GID("codeGS").innerText != CodeAuChargement || GID("G_SheetServer").value != ServerAuChargement) { //Test s'il y a eu changement pour envoyer nouveau header au tableur
+                G_S.HeaderChange = true;
+            }
+
+
+            let adr = adrHttpRemote + "/ajaxNewConfigGS";
+
+            fetch(adr, {
+                method: "POST",                     // méthode HTTP
+                headers: {
+                    "Content-Type": "application/json" // indique qu'on envoie du JSON
+                },
+                body: JSON.stringify(G_S)          // conversion de l'objet JS en texte JSON
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error("Erreur HTTP " + response.status);
+                    return response.json();             // transforme la réponse JSON en objet JS
+                })
+                .then(resultat => {
+                    console.log("Réponse du serveur :", resultat);
+                    window.close();
+                })
+                .catch(error => {
+                    console.error("Erreur d'envoi :", error);
+
+                });
+
+        }
+
+        function LoadConfigGS() {
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    G_S = JSON.parse(this.responseText);
+                    ImplantationConfigGS();
+                }
+            };
+            let adr = adrHttpRemote + "/ConfigGS_Ajax";
+            xhttp.open('GET', adr, true);
+            xhttp.send();
+        }
+    </script>
+    <br>
+    <div id="pied"></div>
+    <br>
+
+
+</body>
+
+</html>
