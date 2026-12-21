@@ -18,7 +18,30 @@ Version affichée par le routeur : **V1.00-beta.29/59jag** (fixée dans `src/mai
   affichées dans la page Données brutes et dans le dashboard ; le dashboard accepte une adresse
   de routeur IPv6 entre crochets (`http://[2001:db8::1]`)
 - **Sources et liaisons** : source Tapo, relais IP, données Esp / Soleil vers le dashboard
+- **Pages web compressées en gzip** : 73 % de données en moins à transférer, voir plus bas
 - **Écran** : transitions rapides, avec les fonctions d'André (pageDefaut / DrawPage / rétro-éclairage par SSR)
+
+## Pages compressées : transfert plus rapide, mémoire économisée
+
+Toutes les pages web du routeur (HTML, JavaScript, CSS du dossier `web/`) sont compressées en gzip
+**au moment de la compilation** par `tools/embed_web.py`, puis rangées telles quelles dans le
+firmware. Le routeur les envoie compressées avec l'en-tête `Content-Encoding: gzip`, et c'est le
+navigateur qui les décompresse.
+
+| | Taille d'origine | Compressé (gzip) | Gain |
+|---|---:|---:|---:|
+| `dashboard.html` | 781 Ko | 224 Ko | −71 % |
+| Les 29 fichiers de `web/` | 1 155 Ko | 314 Ko | −73 % |
+
+- **Transfert plus rapide** : environ 3,7 fois moins de données passent par le WiFi, donc les pages
+  s'ouvrent plus vite, surtout le dashboard, et l'ESP32 est occupé moins longtemps par chaque envoi.
+- **Mémoire économisée** : environ 840 Ko de flash gagnés dans le firmware. Les fichiers sont envoyés
+  directement depuis la flash, sans être décompressés ni recopiés par l'ESP32.
+- **Encore moins aux visites suivantes** : chaque fichier porte une étiquette de version (`ETag`).
+  Le navigateur garde sa copie et le routeur répond simplement « pas modifié » (304) tant que le
+  firmware n'a pas changé. Après une mise à jour OTA, la nouvelle version est rechargée automatiquement.
+- **Rien à faire** : on modifie les fichiers de `web/` normalement, la compression est refaite à
+  chaque compilation (et seulement si un fichier a changé).
 
 ## Le dashboard en images
 
