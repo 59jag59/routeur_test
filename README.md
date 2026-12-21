@@ -20,6 +20,99 @@ Version affichée par le routeur : **V1.00-beta.29/59jag** (fixée dans `src/mai
 - **Sources et liaisons** : source Tapo, relais IP, données Esp / Soleil vers le dashboard
 - **Écran** : transitions rapides, avec les fonctions d'André (pageDefaut / DrawPage / rétro-éclairage par SSR)
 
+## Le dashboard en images
+
+Les captures ci-dessous ont été faites avec un routeur simulé : les valeurs, noms d'actions et
+réseaux affichés sont des exemples.
+
+### Affichage et édition
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/premier_lancement.png" width="230"><br><b>Premier lancement</b><br>groupe « Info » installé d'office</td>
+<td align="center"><img src="docs/images/mode_edition.png" width="230"><br><b>Mode édition</b><br>déplacer, redimensionner, grouper</td>
+<td align="center"><img src="docs/images/reglages_widget.png" width="230"><br><b>Réglages d'un widget</b><br>source, style, texte riche <code>#</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/menu_tutoriels.png" width="230"><br><b>Tutoriels pas à pas</b><br>le dashboard se construit sous vos yeux</td>
+<td align="center"><img src="docs/images/editeur_schema.png" width="230"><br><b>Éditeur de schéma flux</b><br>composants, liaisons, parcours</td>
+<td align="center">
+<b>Formats d'affichage</b><br><br>
+une disposition par format :<br>smartphone, tablette, PC<br><br>
+fond, couleurs, titres,<br>z-index, groupes repliables<br><br>
+données du routeur en direct,<br>météo, Tempo, sources HTTP
+</td>
+</tr>
+</table>
+
+### Exemples réalisés avec les tutoriels
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/tuto_texte.png" width="260"><br><b>Info</b> : puissances, WiFi, ESP32</td>
+<td align="center"><img src="docs/images/tuto_meteo.png" width="260"><br><b>Météo</b> : ciel, irradiance, températures</td>
+<td align="center"><img src="docs/images/tuto_courbes.png" width="260"><br><b>Courbes puissance</b> : 10 min et 50 h</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tuto_schema.png" width="260"><br><b>Schéma flux</b> : flux d'énergie animés</td>
+<td align="center"><img src="docs/images/tuto_action.png" width="260"><br><b>Action pilotée</b> : forçage, ouverture</td>
+<td align="center"><img src="docs/images/tuto_style.png" width="260"><br><b>Style du texte</b> : attributs <code>#</code></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tuto_tableau.png" width="260"><br><b>Tableau puissances</b></td>
+<td align="center"><img src="docs/images/tuto_tempo.png" width="260"><br><b>Tempo</b> : jours restants</td>
+<td align="center"><img src="docs/images/tuto_led.png" width="260"><br><b>LED RGB</b> : curseurs de commande</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/tuto_couleurtempo.png" width="200"><br><b>Couleur Tempo</b> : aujourd'hui / demain</td>
+<td></td><td></td>
+</tr>
+</table>
+
+### Types de widgets
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/widget_value.png" width="200"><br>Valeur</td>
+<td align="center"><img src="docs/images/widget_gauge.png" width="200"><br>Cadran / thermomètre</td>
+<td align="center"><img src="docs/images/widget_solidgauge.png" width="200"><br>Jauge solide</td>
+<td align="center"><img src="docs/images/widget_progressbar.png" width="200"><br>Barre de progression</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/widget_line.png" width="200"><br>Courbe</td>
+<td align="center"><img src="docs/images/widget_spline.png" width="200"><br>Courbe lissée</td>
+<td align="center"><img src="docs/images/widget_area.png" width="200"><br>Aires</td>
+<td align="center"><img src="docs/images/widget_column.png" width="200"><br>Histogramme</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/widget_pie.png" width="200"><br>Camembert</td>
+<td align="center"><img src="docs/images/widget_icon.png" width="160"><br>Icône</td>
+<td align="center"><img src="docs/images/widget_shape.png" width="200"><br>Forme</td>
+<td align="center"><img src="docs/images/widget_console.png" width="200"><br>Console debug</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/widget_button.png" width="200"><br>Bouton (commande)</td>
+<td align="center"><img src="docs/images/widget_toggle.png" width="200"><br>Interrupteur ON/OFF</td>
+<td align="center"><img src="docs/images/widget_iconbtn.png" width="160"><br>Bouton icône</td>
+<td align="center"><img src="docs/images/widget_slider.png" width="200"><br>Curseur</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/widget_select.png" width="200"><br>Sélecteur</td>
+<td align="center"><img src="docs/images/widget_radio.png" width="200"><br>Boutons radio</td>
+<td align="center"><img src="docs/images/widget_input.png" width="200"><br>Saisie</td>
+<td align="center">aussi : <b>Texte</b> riche, <b>Image</b>,<br><b>Météo</b>, <b>Schéma flux</b>,<br><b>Groupe</b> (panneau),<br>Heatmap et Sankey (démo)</td>
+</tr>
+</table>
+
+## Page Actions : fils déplaçables
+
+<img src="docs/images/page_actions_fils.png" width="760">
+
+Un appui sur un fil le sélectionne : une poignée apparaît au centre de chaque segment. Un segment
+vertical se déplace à gauche ou à droite, un segment horizontal en haut ou en bas ; il revient
+exactement à sa place d'origine grâce à un aimant. Les coins sont arrondis, et un petit pont montre
+quel fil passe par-dessus l'autre. « ↺ Tracé automatique » remet le tracé d'origine.
+
 ## Compiler
 
 1. Ouvrir ce dossier dans VS Code avec l'extension PlatformIO.
