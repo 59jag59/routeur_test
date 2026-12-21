@@ -113,6 +113,14 @@ vertical se déplace à gauche ou à droite, un segment horizontal en haut ou en
 exactement à sa place d'origine grâce à un aimant. Les coins sont arrondis, et un petit pont montre
 quel fil passe par-dessus l'autre. « ↺ Tracé automatique » remet le tracé d'origine.
 
+## Firmware compilé
+
+`bin/RMS_S3_F1ATB_V1.00-beta.29-59jag.bin` : firmware prêt à l'emploi (application seule, environ 2 Mo),
+compilé depuis ces sources. Il sert à **mettre à jour un routeur RMS S3 déjà installé** par sa page
+de mise à jour OTA. Il ne contient ni bootloader ni table de partitions : pour un ESP32-S3 neuf,
+installer d'abord le routeur selon la méthode d'André (https://f1atb.fr), ou compiler et téléverser
+ce projet avec PlatformIO.
+
 ## Compiler
 
 1. Ouvrir ce dossier dans VS Code avec l'extension PlatformIO.
