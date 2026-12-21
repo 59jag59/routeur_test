@@ -104,6 +104,32 @@ données du routeur en direct,<br>météo, Tempo, sources HTTP
 </tr>
 </table>
 
+## Exemple : un tableau de bord solaire
+
+<img src="docs/images/exemple_solaire.png" width="760">
+
+Ce tableau de bord est **un exemple, pas un modèle imposé** : tout se règle dans le dashboard,
+sans recompiler. Pour l'essayer : menu ☰ → **📂 Importer config** → `docs/exemples/solaire.json`
+(l'import remplace la configuration affichée : exportez d'abord la vôtre avec **💾 Exporter config**).
+
+- **Votre propre image** : dans l'éditeur de schéma flux, importez une photo ou un dessin de votre
+  maison et posez-la comme composant. La maison de l'exemple est un dessin original
+  (`docs/exemples/maison_exemple.png`) ; remplacez-la par la vôtre.
+- **Votre propre schéma** : ajoutez, déplacez et redimensionnez les composants (compteur, chauffe-eau,
+  batterie, panneaux, pompe, voiture, texte…), tracez les liaisons, choisissez couleurs, sens du flux,
+  texte affiché et vitesse d'animation. Un clic sur un composant peut ouvrir un autre widget.
+- **Tout est configurable** : tuiles en texte riche (`#taille #couleur #bold`, conditions
+  `(Pw_Maison_I>0)?'…'`), courbes, anneau multi-valeurs (`Pw_Maison_S, Pw_Triac, Pw_Maison_I`),
+  fond, positions et tailles pour téléphone, tablette et PC.
+- **Données d'autres API** : une source peut appeler n'importe quelle API HTTP qui répond en JSON
+  ou en texte, et en extraire des variables (chemin JSON ou expression régulière). Ici, l'API
+  gratuite open-meteo donne `ext_temp`, `ext_nuages` et `ext_vent`, utilisées dans le bandeau du bas
+  comme n'importe quelle valeur du routeur. Changez la latitude et la longitude dans
+  **Sources de données** pour votre ville.
+
+Les valeurs de la capture sont simulées. La batterie vient d'un second routeur (`RMS1_…`) : sans
+routeur externe, supprimez cette liaison ou remplacez la clé par une des vôtres.
+
 ## Page Actions : fils déplaçables
 
 <img src="docs/images/page_actions_fils.png" width="760">
@@ -119,7 +145,8 @@ quel fil passe par-dessus l'autre. « ↺ Tracé automatique » remet le tracé 
 compilé depuis ces sources. Il sert à **mettre à jour un routeur RMS S3 déjà installé** par sa page
 de mise à jour OTA. Il ne contient ni bootloader ni table de partitions : pour un ESP32-S3 neuf,
 installer d'abord le routeur selon la méthode d'André (https://f1atb.fr), ou compiler et téléverser
-ce projet avec PlatformIO.
+ce projet avec PlatformIO. Ce binaire contient le dashboard série 400 ; l'anneau multi-valeurs de
+l'exemple solaire demande la série 401 (`web/dashboard.html`), il faut donc recompiler pour l'avoir.
 
 ## Compiler
 
